@@ -1,9 +1,14 @@
 // menu.js - renders dish cards and handles menu grid display
 
-import { getMenu } from "./api.js";
+import { getMenu, getDishById } from "./api.js";
 
 const menuGrid = document.getElementById("menu-grid");
 const menuCounter = document.getElementById("menu-counter");
+const dishModalEl = document.getElementById("dishDetailModal");
+let dishModalInstance = null;
+
+// cached dishes so we can quickly open modals
+let currentDishes = [];
 
 // helper to create allergen badge html
 function createAllergenBadge(allergenCode, isTrace = false) {
@@ -77,9 +82,101 @@ export function createDishCard(dish) {
   `;
 }
 
+// populate and display dish detail modal
+export function openDishModal(dish) {
+  if (!dish || !dishModalEl) return;
+
+  // initialize bootstrap modal instance if needed
+  if (!dishModalInstance && window.bootstrap?.Modal) {
+    dishModalInstance = new window.bootstrap.Modal(dishModalEl);
+  }
+
+  // fill header details
+  const titleEl = document.getElementById("dishDetailModalLabel");
+  const catEl = document.getElementById("modal-dish-category");
+  const priceEl = document.getElementById("modal-dish-price");
+  if (titleEl) titleEl.textContent = dish.name;
+  if (catEl) catEl.textContent = dish.category || "Menu";
+  if (priceEl) priceEl.textContent = typeof dish.price === "number" ? `$${dish.price.toFixed(2)}` : "$0.00";
+
+  // image handling
+  const imgEl = document.getElementById("modal-dish-image");
+  const placeholderEl = document.getElementById("modal-dish-image-placeholder");
+  if (imgEl && placeholderEl) {
+    if (dish.image_url) {
+      imgEl.src = dish.image_url;
+      imgEl.classList.remove("d-none");
+      placeholderEl.classList.add("d-none");
+    } else {
+      imgEl.classList.add("d-none");
+      placeholderEl.classList.remove("d-none");
+    }
+  }
+
+  // badges & spice
+  const dietContainer = document.getElementById("modal-dish-diet-badges");
+  if (dietContainer) dietContainer.innerHTML = createDietaryBadges(dish);
+
+  const spiceEl = document.getElementById("modal-dish-spice");
+  if (spiceEl) {
+    const spice = dish.spice_level ? dish.spice_level.toString() : "none";
+    spiceEl.innerHTML = `<span class="spice-indicator"><i class="bi bi-fire"></i> Spice level: ${spice}</span>`;
+  }
+
+  // description & nutrition
+  const descEl = document.getElementById("modal-dish-description");
+  if (descEl) descEl.textContent = dish.description || "";
+
+  const nutrition = dish.nutrition_facts || {};
+  const calEl = document.getElementById("modal-dish-calories");
+  const proEl = document.getElementById("modal-dish-protein");
+  const carbEl = document.getElementById("modal-dish-carbs");
+  const fatEl = document.getElementById("modal-dish-fat");
+
+  if (calEl) calEl.textContent = nutrition.calories ?? dish.calories ?? "-";
+  if (proEl) proEl.textContent = nutrition.protein_g ? `${nutrition.protein_g}g` : "-";
+  if (carbEl) carbEl.textContent = nutrition.carbs_g ? `${nutrition.carbs_g}g` : "-";
+  if (fatEl) fatEl.textContent = nutrition.fat_g ? `${nutrition.fat_g}g` : "-";
+
+  // ingredients
+  const ingEl = document.getElementById("modal-dish-ingredients");
+  if (ingEl) {
+    ingEl.textContent = Array.isArray(dish.ingredients) && dish.ingredients.length > 0
+      ? dish.ingredients.join(", ")
+      : "No ingredients listed.";
+  }
+
+  // allergens list
+  const allEl = document.getElementById("modal-dish-allergens");
+  if (allEl) {
+    if (Array.isArray(dish.allergens) && dish.allergens.length > 0) {
+      allEl.innerHTML = dish.allergens.map((a) => createAllergenBadge(a, false)).join(" ");
+    } else {
+      allEl.innerHTML = '<span class="text-success small"><i class="bi bi-check-circle me-1"></i>No common allergens reported</span>';
+    }
+  }
+
+  // cross contamination alert
+  const tracesAlert = document.getElementById("modal-dish-traces-container");
+  const tracesText = document.getElementById("modal-dish-traces");
+  if (tracesAlert && tracesText) {
+    if (Array.isArray(dish.may_contain_traces) && dish.may_contain_traces.length > 0) {
+      tracesText.textContent = dish.may_contain_traces.join(", ");
+      tracesAlert.classList.remove("d-none");
+    } else {
+      tracesAlert.classList.add("d-none");
+    }
+  }
+
+  if (dishModalInstance) {
+    dishModalInstance.show();
+  }
+}
+
 // render dishes into #menu-grid
 export function renderMenu(dishes = []) {
   if (!menuGrid) return;
+  currentDishes = dishes;
 
   if (menuCounter) {
     menuCounter.textContent = `${dishes.length} dish${dishes.length === 1 ? "" : "es"} found`;
@@ -97,4 +194,18 @@ export function renderMenu(dishes = []) {
   }
 
   menuGrid.innerHTML = dishes.map((dish) => createDishCard(dish)).join("");
+}
+
+// event delegation for clicking on cards or View Details buttons
+if (menuGrid) {
+  menuGrid.addEventListener("click", (e) => {
+    const card = e.target.closest(".dish-card");
+    if (!card) return;
+
+    const dishId = parseInt(card.dataset.dishId, 10);
+    const dish = currentDishes.find((d) => d.id === dishId);
+    if (dish) {
+      openDishModal(dish);
+    }
+  });
 }
