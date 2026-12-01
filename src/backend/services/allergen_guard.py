@@ -129,3 +129,113 @@ def get_dish_calories(dish: Any) -> Optional[int]:
             return int(calories)
     direct_calories = _read_field(dish, "calories")
     return int(direct_calories) if direct_calories is not None else None
+
+
+def is_dish_safe(
+    dish: Any,
+    exclude_allergens: Optional[Iterable[Any]] = None,
+    exclude_traces: bool = True,
+    exclude_ingredients: Optional[Iterable[str]] = None,
+) -> bool:
+    """Return True only when the dish contains none of the excluded allergens or ingredients."""
+    if not bool(_read_field(dish, "is_available", True)):
+        return False
+
+    blocked_allergens = set(normalize_allergen_codes(exclude_allergens))
+    if blocked_allergens:
+        direct = {_to_code(a) for a in (_read_field(dish, "allergens") or [])}
+        if direct & blocked_allergens:
+            return False
+
+        if exclude_traces:
+            traces = {_to_code(a) for a in (_read_field(dish, "may_contain_traces") or [])}
+            if traces & blocked_allergens:
+                return False
+
+    if exclude_ingredients:
+        dish_ingredients = [
+            str(ing).strip().lower() for ing in (_read_field(dish, "ingredients") or [])
+        ]
+        for forbidden in exclude_ingredients:
+            needle = str(forbidden).strip().lower()
+            if needle and any(needle in ing for ing in dish_ingredients):
+                return False
+
+    return True
+
+
+def filter_safe_dishes(
+    dishes: Iterable[Any],
+    *,
+    exclude_allergens: Optional[Iterable[Any]] = None,
+    exclude_traces: bool = True,
+    diets: Optional[Iterable[Any]] = None,
+    max_calories: Optional[int] = None,
+    max_spice_level: Optional[Any] = None,
+    category: Optional[Any] = None,
+    search: Optional[str] = None,
+    exclude_ingredients: Optional[Iterable[str]] = None,
+    include_ingredients: Optional[Iterable[str]] = None,
+) -> list[Any]:
+    """Filter dishes deterministically by allergen rules, dietary flags, and limits."""
+    target_category = normalize_category(category)
+    required_diets = normalize_diets(diets)
+    max_spice_rank = parse_spice_rank(max_spice_level)
+    query = search.strip().lower() if search else ""
+    required_ingredients = [
+        str(item).strip().lower()
+        for item in (include_ingredients or [])
+        if str(item).strip()
+    ]
+
+    results: list[Any] = []
+    for dish in dishes:
+        if not is_dish_safe(
+            dish,
+            exclude_allergens=exclude_allergens,
+            exclude_traces=exclude_traces,
+            exclude_ingredients=exclude_ingredients,
+        ):
+            continue
+
+        if target_category is not None:
+            dish_category = normalize_category(_read_field(dish, "category"))
+            if dish_category != target_category:
+                continue
+
+        if "vegan" in required_diets and not bool(_read_field(dish, "is_vegan", False)):
+            continue
+        if "vegetarian" in required_diets and not bool(_read_field(dish, "is_vegetarian", False)):
+            continue
+        if "gluten_free" in required_diets and not bool(_read_field(dish, "is_gluten_free", False)):
+            continue
+
+        if max_calories is not None:
+            calories = get_dish_calories(dish)
+            if calories is not None and calories > max_calories:
+                continue
+
+        if max_spice_rank is not None:
+            dish_spice_rank = parse_spice_rank(_read_field(dish, "spice_level", "none"))
+            if dish_spice_rank is not None and dish_spice_rank > max_spice_rank:
+                continue
+
+        if required_ingredients:
+            dish_ings = [
+                str(ing).strip().lower() for ing in (_read_field(dish, "ingredients") or [])
+            ]
+            if not all(any(req in ing for ing in dish_ings) for req in required_ingredients):
+                continue
+
+        if query:
+            name_text = str(_read_field(dish, "name", "")).lower()
+            desc_text = str(_read_field(dish, "description", "")).lower()
+            ing_text = " ".join(
+                str(ing).lower() for ing in (_read_field(dish, "ingredients") or [])
+            )
+            if query not in name_text and query not in desc_text and query not in ing_text:
+                continue
+
+        results.append(dish)
+
+    return results
