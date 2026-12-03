@@ -1,5 +1,6 @@
 """Rule-based allergen and dietary filtering for menu dishes."""
 
+import re
 from typing import Any, Iterable, Optional
 
 try:
@@ -239,3 +240,208 @@ def filter_safe_dishes(
         results.append(dish)
 
     return results
+
+
+ALLERGEN_PATTERNS: dict[str, tuple[str, ...]] = {
+    "peanut": (
+        "peanut",
+        "peanuts",
+        "groundnut",
+        "fistik",
+        "fıstık",
+        "fistiga",
+        "fıstığa",
+        "yer fistigi",
+        "yer fıstığı",
+    ),
+    "tree_nut": (
+        "tree nut",
+        "tree nuts",
+        "almond",
+        "almonds",
+        "walnut",
+        "walnuts",
+        "hazelnut",
+        "hazelnuts",
+        "cashew",
+        "cashews",
+        "pistachio",
+        "pistachios",
+        "pecan",
+        "ceviz",
+        "cevize",
+        "findik",
+        "fındık",
+        "findiga",
+        "fındığa",
+        "badem",
+        "bademe",
+    ),
+    "dairy": (
+        "dairy",
+        "milk",
+        "lactose",
+        "cheese",
+        "butter",
+        "cream",
+        "yogurt",
+        "sut",
+        "süt",
+        "sute",
+        "süte",
+        "laktoz",
+        "peynir",
+    ),
+    "gluten": ("gluten", "glutene", "wheat", "barley", "rye", "celiac", "çölyak", "colyak", "bugday", "buğday"),
+    "egg": ("egg", "eggs", "mayonnaise", "yumurta", "yumurtaya"),
+    "soy": ("soy", "soya", "soyaya", "tofu", "edamame"),
+    "seafood": (
+        "seafood",
+        "shellfish",
+        "fish",
+        "shrimp",
+        "prawn",
+        "crab",
+        "salmon",
+        "tuna",
+        "balik",
+        "balık",
+        "baliga",
+        "balığa",
+        "karides",
+        "deniz urunu",
+        "deniz ürünü",
+    ),
+    "sesame": ("sesame", "tahini", "susam", "susama", "tahin"),
+}
+
+AVOIDANCE_CUES: tuple[str, ...] = (
+    "allerg",
+    "intoleran",
+    "avoid",
+    "without",
+    "free",
+    "no ",
+    "not ",
+    "can't eat",
+    "cannot eat",
+    "cant eat",
+    "exclude",
+    "alerji",
+    "olmasin",
+    "olmasın",
+    "icermesin",
+    "içermesin",
+    "icermeyen",
+    "içermeyen",
+    "yiyemiyorum",
+    "dokunuyor",
+    "yasak",
+)
+
+DIRECT_FREE_TERMS: dict[str, tuple[str, ...]] = {
+    "peanut": ("peanut-free", "peanut free", "fistiksiz", "fıstıksız"),
+    "tree_nut": ("nut-free", "nut free", "kuruyemissiz", "kuruyemişsiz"),
+    "dairy": ("dairy-free", "dairy free", "lactose-free", "lactose free", "sutsuz", "sütsüz", "laktozsuz"),
+    "gluten": ("gluten-free", "gluten free", "glutensiz"),
+    "egg": ("egg-free", "egg free", "yumurtasiz", "yumurtasız"),
+    "soy": ("soy-free", "soy free", "soyasiz", "soyasız"),
+    "seafood": ("seafood-free", "seafood free", "fish-free", "baliksiz", "balıksız"),
+    "sesame": ("sesame-free", "sesame free", "susamsiz", "susamsız"),
+}
+
+COURSE_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("main", ("main course", "main dish", "entree", "ana yemek")),
+    ("starter", ("starter", "starters", "appetizer", "appetizers", "baslangic", "başlangıç", "ara sicak", "ara sıcak")),
+    ("soup", ("soup", "soups", "corba", "çorba")),
+    ("salad", ("salad", "salads", "salata")),
+    ("dessert", ("dessert", "desserts", "sweet", "tatli", "tatlı")),
+    ("side", ("side dish", "sides", "yan urun", "yan ürün")),
+    ("beverage", ("beverage", "beverages", "drink", "drinks", "icecek", "içecek")),
+)
+
+CALORIE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"(?:under|below|less than|max|maximum|up to|<=?)\s*(\d{2,4})\s*(?:kcal|cal|calories)?", re.IGNORECASE),
+    re.compile(r"(\d{2,4})\s*(?:kcal|cal|calories|kalori)\s*(?:or less|and under|alti|altı|ve alti|ve altı)", re.IGNORECASE),
+    re.compile(r"(?:en fazla|maksimum)\s*(\d{2,4})\s*(?:kcal|kalori)", re.IGNORECASE),
+)
+
+
+def _contains_term(text: str, term: str) -> bool:
+    """Match whole words or multi-word phrases inside normalized lowercase text."""
+    pattern = r"(?<!\w)" + re.escape(term) + r"(?!\w)"
+    return re.search(pattern, text) is not None
+
+
+def extract_constraints_from_text(text: Optional[str]) -> dict[str, Any]:
+    """Parse allergen exclusions, diets, calorie cap, spice limit, and course from user text."""
+    lowered = (text or "").strip().lower()
+    detected_allergens: list[str] = []
+    detected_diets: list[str] = []
+    max_calories: Optional[int] = None
+    max_spice_level: Optional[str] = None
+    category: Optional[str] = None
+
+    if not lowered:
+        return {
+            "exclude_allergens": detected_allergens,
+            "diets": detected_diets,
+            "max_calories": max_calories,
+            "max_spice_level": max_spice_level,
+            "category": category,
+        }
+
+    for code, free_terms in DIRECT_FREE_TERMS.items():
+        if any(_contains_term(lowered, term) for term in free_terms):
+            detected_allergens.append(code)
+
+    allergen_scan_text = re.sub(
+        r"\b(?:not spicy|no spice|spice-free|spice free|non-spicy)\b",
+        " ",
+        lowered,
+    )
+    clauses = re.split(r"[.,;?!]+|\b(?:but|ama|peki)\b", allergen_scan_text)
+    for clause in clauses:
+        if not any(cue in clause for cue in AVOIDANCE_CUES):
+            continue
+        for code, terms in ALLERGEN_PATTERNS.items():
+            if any(_contains_term(clause, term) for term in terms):
+                detected_allergens.append(code)
+        if _contains_term(clause, "nut") or _contains_term(clause, "nuts"):
+            detected_allergens.extend(["peanut", "tree_nut"])
+
+    if _contains_term(lowered, "vegan"):
+        detected_diets.append("vegan")
+    if _contains_term(lowered, "vegetarian") or _contains_term(lowered, "vejetaryen"):
+        detected_diets.append("vegetarian")
+    if any(_contains_term(lowered, term) for term in DIRECT_FREE_TERMS["gluten"]):
+        detected_diets.append("gluten_free")
+
+    for pattern in CALORIE_PATTERNS:
+        match = pattern.search(lowered)
+        if match:
+            value = int(match.group(1))
+            if 50 <= value <= 5000:
+                max_calories = value
+                break
+
+    if any(
+        phrase in lowered
+        for phrase in ("not spicy", "no spice", "spice-free", "spice free", "non-spicy", "acisiz", "acısız")
+    ):
+        max_spice_level = "none"
+    elif any(phrase in lowered for phrase in ("mildly spicy", "lightly spicy", "mild spice", "az aci", "az acı")):
+        max_spice_level = "mild"
+
+    for canonical_cat, keywords in COURSE_KEYWORDS:
+        if any(_contains_term(lowered, kw) for kw in keywords):
+            category = canonical_cat
+            break
+
+    return {
+        "exclude_allergens": normalize_allergen_codes(detected_allergens),
+        "diets": sorted(normalize_diets(detected_diets)),
+        "max_calories": max_calories,
+        "max_spice_level": max_spice_level,
+        "category": category,
+    }
