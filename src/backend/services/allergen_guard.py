@@ -445,3 +445,76 @@ def extract_constraints_from_text(text: Optional[str]) -> dict[str, Any]:
         "max_spice_level": max_spice_level,
         "category": category,
     }
+
+
+def resolve_chat_constraints(
+    message: str,
+    *,
+    exclude_allergens: Optional[Iterable[Any]] = None,
+    exclude_traces: bool = True,
+    diets: Optional[Iterable[Any]] = None,
+    max_calories: Optional[int] = None,
+    history: Optional[Iterable[Any]] = None,
+) -> dict[str, Any]:
+    """Combine UI filter selections with constraints mentioned in the chat session."""
+    combined_allergens: list[Any] = list(exclude_allergens or [])
+    combined_diets: list[Any] = list(diets or [])
+
+    for turn in history or []:
+        role = _read_field(turn, "role", "")
+        if role != "user":
+            continue
+        past_parsed = extract_constraints_from_text(_read_field(turn, "content", ""))
+        combined_allergens.extend(past_parsed["exclude_allergens"])
+        combined_diets.extend(past_parsed["diets"])
+
+    current_parsed = extract_constraints_from_text(message)
+    combined_allergens.extend(current_parsed["exclude_allergens"])
+    combined_diets.extend(current_parsed["diets"])
+
+    resolved_calories = max_calories
+    if current_parsed["max_calories"] is not None:
+        if resolved_calories is None:
+            resolved_calories = current_parsed["max_calories"]
+        else:
+            resolved_calories = min(resolved_calories, current_parsed["max_calories"])
+
+    return {
+        "exclude_allergens": normalize_allergen_codes(combined_allergens),
+        "exclude_traces": bool(exclude_traces),
+        "diets": sorted(normalize_diets(combined_diets)),
+        "max_calories": resolved_calories,
+        "max_spice_level": current_parsed["max_spice_level"],
+        "category": current_parsed["category"],
+    }
+
+
+def filter_dishes_for_chat(
+    dishes: Iterable[Any],
+    message: str,
+    *,
+    exclude_allergens: Optional[Iterable[Any]] = None,
+    exclude_traces: bool = True,
+    diets: Optional[Iterable[Any]] = None,
+    max_calories: Optional[int] = None,
+    history: Optional[Iterable[Any]] = None,
+) -> tuple[list[Any], dict[str, Any]]:
+    """Resolve active chat constraints and return matching safe dishes with metadata."""
+    constraints = resolve_chat_constraints(
+        message,
+        exclude_allergens=exclude_allergens,
+        exclude_traces=exclude_traces,
+        diets=diets,
+        max_calories=max_calories,
+        history=history,
+    )
+    safe_dishes = filter_safe_dishes(
+        dishes,
+        exclude_allergens=constraints["exclude_allergens"],
+        exclude_traces=constraints["exclude_traces"],
+        diets=constraints["diets"],
+        max_calories=constraints["max_calories"],
+        max_spice_level=constraints["max_spice_level"],
+        category=constraints["category"],
+    )
+    return safe_dishes, constraints
