@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.backend.api.allergen_routes import router as allergen_router
+from src.backend.api.menu_routes import router as menu_router
 from src.backend.config import settings
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -27,6 +28,7 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(allergen_router)
+    application.include_router(menu_router)
 
     @application.get("/api/health", tags=["system"])
     def health_check() -> dict[str, str]:
