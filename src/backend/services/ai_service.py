@@ -188,3 +188,150 @@ def build_fallback_reply(
         "Click any dish card below to view its full ingredient list and nutrition facts."
     )
     return reply, picks
+
+
+def _parse_llm_json(raw_text: str) -> Optional[dict[str, Any]]:
+    """Extract a JSON object from plain text or markdown code fences."""
+    cleaned = raw_text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL)
+    if fence_match:
+        cleaned = fence_match.group(1)
+    else:
+        brace_start = cleaned.find("{")
+        brace_end = cleaned.rfind("}")
+        if brace_start != -1 and brace_end > brace_start:
+            cleaned = cleaned[brace_start : brace_end + 1]
+
+    try:
+        parsed = json.loads(cleaned)
+        return parsed if isinstance(parsed, dict) else None
+    except json.JSONDecodeError:
+        return None
+
+
+async def _call_gemini(
+    system_prompt: str,
+    message: str,
+    history: Sequence[ChatMessage],
+) -> str:
+    """Send a chat completion request to the Google Gemini REST API."""
+    model = settings.llm_model or "gemini-2.5-flash"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+    contents: list[dict[str, Any]] = []
+    for turn in history[-8:]:
+        role = "user" if turn.role == "user" else "model"
+        contents.append({"role": role, "parts": [{"text": turn.content}]})
+    contents.append({"role": "user", "parts": [{"text": message}]})
+
+    payload = {
+        "system_instruction": {"parts": [{"text": system_prompt}]},
+        "contents": contents,
+        "generationConfig": {
+            "temperature": 0.3,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        response = await client.post(
+            url,
+            params={"key": settings.llm_api_key},
+            json=payload,
+        )
+        response.raise_for_status()
+        data = response.json()
+
+    candidates = data.get("candidates") or []
+    parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+    return str(parts[0].get("text", "")).strip() if parts else ""
+
+
+async def _call_openai_compatible(
+    system_prompt: str,
+    message: str,
+    history: Sequence[ChatMessage],
+) -> str:
+    """Send a chat completion request to OpenAI or Groq compatible endpoints."""
+    provider = settings.llm_provider.strip().lower()
+    if provider == "groq":
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        default_model = "llama-3.3-70b-versatile"
+    else:
+        url = "https://api.openai.com/v1/chat/completions"
+        default_model = "gpt-4o-mini"
+
+    messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+    for turn in history[-8:]:
+        messages.append({"role": turn.role, "content": turn.content})
+    messages.append({"role": "user", "content": message})
+
+    payload = {
+        "model": settings.llm_model or default_model,
+        "messages": messages,
+        "temperature": 0.3,
+        "response_format": {"type": "json_object"},
+    }
+
+    headers = {
+        "Authorization": f"Bearer {settings.llm_api_key}",
+        "Content-Type": "application/json",
+    }
+
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        response = await client.post(url, headers=headers, json=payload)
+        response.raise_for_status()
+        data = response.json()
+
+    choices = data.get("choices") or []
+    return str(choices[0].get("message", {}).get("content", "")).strip() if choices else ""
+
+
+async def generate_chat_reply(
+    message: str,
+    safe_dishes: Sequence[DishResponse],
+    constraints: dict[str, Any],
+    history: Optional[Sequence[ChatMessage]] = None,
+) -> tuple[str, list[DishResponse]]:
+    """Generate a safe assistant reply and verified dish recommendations."""
+    api_key = (settings.llm_api_key or "").strip()
+    if api_key.lower() in PLACEHOLDER_KEYS:
+        return build_fallback_reply(message, safe_dishes, constraints)
+
+    if not safe_dishes:
+        return build_fallback_reply(message, safe_dishes, constraints)
+
+    system_prompt = build_system_prompt(safe_dishes, constraints)
+    chat_history = list(history or [])
+    provider = (settings.llm_provider or "gemini").strip().lower()
+
+    try:
+        if provider == "gemini":
+            raw_output = await _call_gemini(system_prompt, message, chat_history)
+        else:
+            raw_output = await _call_openai_compatible(system_prompt, message, chat_history)
+    except (httpx.HTTPError, KeyError, IndexError, ValueError):
+        return build_fallback_reply(message, safe_dishes, constraints)
+
+    safe_by_id = {dish.id: dish for dish in safe_dishes}
+    parsed = _parse_llm_json(raw_output)
+    if parsed and isinstance(parsed.get("reply"), str) and parsed["reply"].strip():
+        reply_text = parsed["reply"].strip()
+        raw_ids = parsed.get("recommended_ids") or []
+        picked: list[DishResponse] = []
+        if isinstance(raw_ids, list):
+            for item in raw_ids:
+                try:
+                    dish_id = int(item)
+                except (TypeError, ValueError):
+                    continue
+                if dish_id in safe_by_id and safe_by_id[dish_id] not in picked:
+                    picked.append(safe_by_id[dish_id])
+        if not picked:
+            picked = select_top_dishes(safe_dishes, message, limit=3)
+        return reply_text, picked[:4]
+
+    if raw_output:
+        return raw_output, select_top_dishes(safe_dishes, message, limit=3)
+
+    return build_fallback_reply(message, safe_dishes, constraints)
