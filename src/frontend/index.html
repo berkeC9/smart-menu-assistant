@@ -208,14 +208,14 @@
           <!-- Spice Level Dropdown -->
           <div class="col-md-3">
             <label for="spice-select" class="form-label fw-bold text-dark small text-uppercase mb-1">
-              <i class="bi bi-fire text-danger me-1"></i> Spice Level
+              <i class="bi bi-fire text-danger me-1"></i> Max Spice Level
             </label>
             <select class="form-select form-select-sm" id="spice-select">
               <option value="all" selected>Any Spice Level</option>
-              <option value="0">Mild / No Spice (0)</option>
-              <option value="1">Lightly Spicy (1)</option>
-              <option value="2">Medium Spicy (2)</option>
-              <option value="3">Extra Hot (3)</option>
+              <option value="0">No Spice (0)</option>
+              <option value="1">Mild (1)</option>
+              <option value="2">Medium (2)</option>
+              <option value="3">Hot (3)</option>
             </select>
           </div>
 
@@ -236,6 +236,8 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortDropdown">
           <li><a class="dropdown-item active" href="#" data-sort="default">Recommended</a></li>
+          <li><a class="dropdown-item" href="#" data-sort="price-asc">Price: Low to High</a></li>
+          <li><a class="dropdown-item" href="#" data-sort="price-desc">Price: High to Low</a></li>
           <li><a class="dropdown-item" href="#" data-sort="calorie-asc">Calories: Low to High</a></li>
           <li><a class="dropdown-item" href="#" data-sort="calorie-desc">Calories: High to Low</a></li>
           <li><a class="dropdown-item" href="#" data-sort="name-asc">Name: A - Z</a></li>
