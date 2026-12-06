@@ -209,3 +209,30 @@ if (menuGrid) {
     }
   });
 }
+
+// listen for dish selection events from chat recommendation cards
+document.addEventListener("sma:show-dish", async (e) => {
+  const { dish, dishId } = e.detail || {};
+
+  if (dish) {
+    openDishModal(dish);
+    return;
+  }
+
+  if (dishId != null) {
+    const cachedDish = currentDishes.find((d) => d.id === Number(dishId));
+    if (cachedDish) {
+      openDishModal(cachedDish);
+      return;
+    }
+
+    try {
+      const fetchedDish = await getDishById(dishId);
+      if (fetchedDish) {
+        openDishModal(fetchedDish);
+      }
+    } catch (error) {
+      console.error("Failed to fetch dish details:", error);
+    }
+  }
+});
