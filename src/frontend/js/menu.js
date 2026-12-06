@@ -46,6 +46,12 @@ export function createDishCard(dish) {
 
   const dietBadges = createDietaryBadges(dish);
 
+  // plain spice badge for spicy dishes
+  const spiceVal = dish.spice_level ? String(dish.spice_level).toLowerCase() : "none";
+  const spiceBadge = spiceVal !== "none"
+    ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">${spiceVal.charAt(0).toUpperCase() + spiceVal.slice(1)}</span>`
+    : "";
+
   const imageHtml = dish.image_url
     ? `<img src="${dish.image_url}" class="dish-card-image" alt="${dish.name}" loading="lazy">`
     : `<div class="text-center p-4 text-muted"><i class="bi bi-egg-fried fs-1 opacity-50"></i></div>`;
@@ -70,7 +76,10 @@ export function createDishCard(dish) {
             ${allAllergens ? `<div class="d-flex flex-wrap gap-1 mb-3">${allAllergens}</div>` : ""}
             
             <div class="dish-card-footer d-flex justify-content-between align-items-center">
-              <small class="text-muted">${dish.serving_size ? dish.serving_size : ""}</small>
+              <div class="d-flex align-items-center gap-2">
+                <small class="text-muted">${dish.serving_size ? dish.serving_size : ""}</small>
+                ${spiceBadge}
+              </div>
               <button class="btn btn-outline-primary btn-sm rounded-pill view-dish-btn" data-dish-id="${dish.id}">
                 View Details
               </button>

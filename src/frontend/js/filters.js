@@ -37,8 +37,10 @@ export async function applyFilters() {
       carbs: "carbs_g",
       fat: "fat_g"
     };
+    const spiceRank = { none: 0, mild: 1, medium: 2, hot: 3 };
     const [sortField, sortDir] = activeFilters.sort.split("-");
     const clientSortKey = clientSortFields[sortField];
+    const isSpiceSort = sortField === "spice";
 
     const apiParams = {
       search: activeFilters.search || undefined,
@@ -48,17 +50,23 @@ export async function applyFilters() {
       diets: activeFilters.diets.length > 0 ? activeFilters.diets : undefined,
       maxCalories: activeFilters.maxCalories < 1200 ? activeFilters.maxCalories : undefined,
       maxSpiceLevel: activeFilters.maxSpiceLevel !== "all" ? Number(activeFilters.maxSpiceLevel) : undefined,
-      sort: activeFilters.sort !== "default" && !clientSortKey ? activeFilters.sort : undefined
+      sort: activeFilters.sort !== "default" && !clientSortKey && !isSpiceSort ? activeFilters.sort : undefined
     };
 
     const dishes = await getMenu(apiParams);
     const list = Array.isArray(dishes) ? [...dishes] : [];
 
-    // client-side sort for nutrition macros (protein, carbs, fat)
+    // client-side sort for nutrition macros and spice level
     if (clientSortKey) {
       list.sort((a, b) => {
         const valA = a.nutrition_facts?.[clientSortKey] ?? 0;
         const valB = b.nutrition_facts?.[clientSortKey] ?? 0;
+        return sortDir === "desc" ? valB - valA : valA - valB;
+      });
+    } else if (isSpiceSort) {
+      list.sort((a, b) => {
+        const valA = spiceRank[String(a.spice_level || "none").toLowerCase()] ?? 0;
+        const valB = spiceRank[String(b.spice_level || "none").toLowerCase()] ?? 0;
         return sortDir === "desc" ? valB - valA : valA - valB;
       });
     }
@@ -188,8 +196,8 @@ function updateSortDirUI() {
 if (sortFieldSelect) {
   sortFieldSelect.addEventListener("change", () => {
     const field = sortFieldSelect.value;
-    // default to high-to-low for protein, low-to-high for others
-    currentSortDir = field === "protein" ? "desc" : "asc";
+    // default to high-to-low for protein and spice, low-to-high for others
+    currentSortDir = field === "protein" || field === "spice" ? "desc" : "asc";
     activeFilters.sort = field === "default" ? "default" : `${field}-${currentSortDir}`;
     updateSortDirUI();
     applyFilters();
