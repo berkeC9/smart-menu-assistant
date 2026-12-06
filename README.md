@@ -81,6 +81,78 @@ smart-menu-assistant/
    ```bash
    uvicorn src.backend.main:app --reload
    ```
+   Open `http://127.0.0.1:8000` for the web interface or `http://127.0.0.1:8000/docs` for interactive Swagger API docs.
+
+## Running Tests
+
+Run the automated test suite with Pytest:
+
+```bash
+pytest -v
+```
+
+## API Documentation
+
+### `GET /api/health`
+Returns service health and configuration status.
+
+```bash
+curl http://127.0.0.1:8000/api/health
+```
+
+### `GET /api/allergens`
+Returns all supported allergen codes (`peanut`, `tree_nut`, `dairy`, `gluten`, `egg`, `soy`, `seafood`, `sesame`), descriptions, and matching keywords. Use `GET /api/allergens/{allergen_code}` for a single allergen.
+
+```bash
+curl http://127.0.0.1:8000/api/allergens
+```
+
+### `GET /api/categories`
+Returns the list of supported menu categories (`starter`, `soup`, `salad`, `main`, `side`, `dessert`, `beverage`).
+
+```bash
+curl http://127.0.0.1:8000/api/categories
+```
+
+### `GET /api/menu`
+Returns a filtered list of dishes (`list[DishResponse]`).
+
+**Query parameters:**
+- `search` — Search in dish name, description, or ingredients.
+- `category` — Filter by category (supports singular or plural forms such as `salad` / `salads`).
+- `exclude_allergens` — Comma-separated or repeated allergen codes (e.g. `peanut,dairy`).
+- `exclude_traces` — Exclude dishes with matching `may_contain_traces` warnings (default: `true`).
+- `diets` — Comma-separated dietary flags (`vegan`, `vegetarian`, `gluten_free`).
+- `max_calories` — Upper calorie limit per serving.
+- `max_spice_level` — Maximum spice level (`0`-`3` or `none`, `mild`, `medium`, `hot`).
+- `sort` — Sort order (`calorie-asc`, `calorie-desc`, `name-asc`, `price-asc`, `price-desc`).
+
+```bash
+curl "http://127.0.0.1:8000/api/menu?exclude_allergens=peanut,dairy&exclude_traces=true&max_calories=450&sort=calorie-asc"
+```
+
+### `GET /api/menu/{id}`
+Returns full details, ingredients, allergen warnings, and nutrition facts for a single dish by ID (`404` if not found).
+
+```bash
+curl http://127.0.0.1:8000/api/menu/1
+```
+
+### `POST /api/chat`
+Filters the menu deterministically for safety before sending allowed dishes to the LLM and returning safe recommendations.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "I have a peanut allergy and want something light, what can I eat?",
+    "exclude_allergens": ["peanut"],
+    "exclude_traces": true,
+    "diets": [],
+    "max_calories": 450,
+    "history": []
+  }'
+```
 
 ## Git Workflow
 
