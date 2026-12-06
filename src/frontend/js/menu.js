@@ -12,7 +12,7 @@ let currentDishes = [];
 
 // helper to create allergen badge html
 function createAllergenBadge(allergenCode, isTrace = false) {
-  const formattedName = allergenCode.replace("_", " ");
+  const formattedName = allergenCode.replace(/_/g, " ");
   if (isTrace) {
     return `<span class="badge badge-allergen badge-allergen-traces" title="May contain traces">Trace: ${formattedName}</span>`;
   }
@@ -134,9 +134,9 @@ export function openDishModal(dish) {
   const fatEl = document.getElementById("modal-dish-fat");
 
   if (calEl) calEl.textContent = nutrition.calories ?? dish.calories ?? "-";
-  if (proEl) proEl.textContent = nutrition.protein_g ? `${nutrition.protein_g}g` : "-";
-  if (carbEl) carbEl.textContent = nutrition.carbs_g ? `${nutrition.carbs_g}g` : "-";
-  if (fatEl) fatEl.textContent = nutrition.fat_g ? `${nutrition.fat_g}g` : "-";
+  if (proEl) proEl.textContent = nutrition.protein_g != null ? `${nutrition.protein_g}g` : "-";
+  if (carbEl) carbEl.textContent = nutrition.carbs_g != null ? `${nutrition.carbs_g}g` : "-";
+  if (fatEl) fatEl.textContent = nutrition.fat_g != null ? `${nutrition.fat_g}g` : "-";
 
   // ingredients
   const ingEl = document.getElementById("modal-dish-ingredients");
@@ -161,7 +161,7 @@ export function openDishModal(dish) {
   const tracesText = document.getElementById("modal-dish-traces");
   if (tracesAlert && tracesText) {
     if (Array.isArray(dish.may_contain_traces) && dish.may_contain_traces.length > 0) {
-      tracesText.textContent = dish.may_contain_traces.join(", ");
+      tracesText.textContent = dish.may_contain_traces.map((t) => t.replace(/_/g, " ")).join(", ");
       tracesAlert.classList.remove("d-none");
     } else {
       tracesAlert.classList.add("d-none");
