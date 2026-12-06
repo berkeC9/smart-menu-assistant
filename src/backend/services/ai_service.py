@@ -129,7 +129,14 @@ def select_top_dishes(
             points += dish.nutrition_facts.protein_g / 15.0
         return (points, -dish.price)
 
-    ranked = sorted(safe_dishes, key=score, reverse=True)
+    wants_drink = any(
+        w in lowered for w in ("drink", "beverage", "lemonade", "juice", "smoothie", "içecek", "icecek")
+    )
+    candidates = [
+        d for d in safe_dishes if wants_drink or d.category.value != "beverage"
+    ] or list(safe_dishes)
+
+    ranked = sorted(candidates, key=score, reverse=True)
     return ranked[:limit]
 
 
