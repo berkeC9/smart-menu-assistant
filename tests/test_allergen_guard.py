@@ -183,3 +183,113 @@ def test_filter_combines_diet_calorie_spice_and_category(seed_dishes):
 def test_filter_search_matches_ingredients(seed_dishes):
     results = filter_safe_dishes(seed_dishes, search="salmon")
     assert [d.id for d in results] == [9]
+
+
+# ---------------------------------------------------------------------------
+# extract_constraints_from_text
+# ---------------------------------------------------------------------------
+
+
+def test_empty_text_returns_empty_constraints():
+    assert extract_constraints_from_text("") == {
+        "exclude_allergens": [],
+        "diets": [],
+        "max_calories": None,
+        "max_spice_level": None,
+        "category": None,
+    }
+    assert extract_constraints_from_text(None)["exclude_allergens"] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("I'm allergic to peanuts", ["peanut"]),
+        ("Please avoid shellfish and sesame", ["seafood", "sesame"]),
+        ("I can't eat eggs", ["egg"]),
+        ("I am lactose intolerant", ["dairy"]),
+        ("Fıstık alerjim var", ["peanut"]),
+        ("Süt içermesin lütfen", ["dairy"]),
+        ("Glutensiz bir şey önerir misin?", ["gluten"]),
+        ("Something peanut-free please", ["peanut"]),
+    ],
+)
+def test_extracts_allergens_from_avoidance_phrases(text, expected):
+    assert extract_constraints_from_text(text)["exclude_allergens"] == expected
+
+
+def test_generic_nut_allergy_blocks_peanut_and_tree_nut():
+    assert extract_constraints_from_text("No nuts please")["exclude_allergens"] == ["peanut", "tree_nut"]
+
+
+def test_allergen_mention_without_avoidance_cue_is_ignored():
+    assert extract_constraints_from_text("I love cheese and salmon")["exclude_allergens"] == []
+
+
+def test_avoidance_cue_only_applies_to_its_own_clause():
+    parsed = extract_constraints_from_text("I want salmon, but I am allergic to dairy")
+    assert parsed["exclude_allergens"] == ["dairy"]
+
+
+def test_extracts_diets_calories_and_category():
+    parsed = extract_constraints_from_text("A vegan main course under 500 calories")
+    assert parsed["diets"] == ["vegan"]
+    assert parsed["max_calories"] == 500
+    assert parsed["category"] == "main"
+
+
+def test_gluten_free_sets_both_allergen_and_diet():
+    parsed = extract_constraints_from_text("Do you have a gluten-free dessert?")
+    assert parsed["exclude_allergens"] == ["gluten"]
+    assert parsed["diets"] == ["gluten_free"]
+    assert parsed["category"] == "dessert"
+
+
+def test_not_spicy_sets_spice_limit_without_false_allergens():
+    parsed = extract_constraints_from_text("Something not spicy")
+    assert parsed["max_spice_level"] == "none"
+    assert parsed["exclude_allergens"] == []
+
+
+def test_turkish_calorie_and_spice_phrases():
+    parsed = extract_constraints_from_text("En fazla 400 kalori olsun, acısız bir çorba")
+    assert parsed["max_calories"] == 400
+    assert parsed["max_spice_level"] == "none"
+    assert parsed["category"] == "soup"
+
+
+def test_out_of_range_calorie_values_are_ignored():
+    assert extract_constraints_from_text("under 10 calories")["max_calories"] is None
+
+
+# ---------------------------------------------------------------------------
+# chat constraint resolution
+# ---------------------------------------------------------------------------
+
+
+def test_resolve_chat_constraints_merges_ui_filters_and_history():
+    history = [
+        {"role": "user", "content": "I'm allergic to peanuts"},
+        {"role": "assistant", "content": "Noted, I will avoid dairy and egg dishes too."},
+    ]
+    resolved = resolve_chat_constraints(
+        "Any vegan dish under 450 calories?",
+        exclude_allergens=["sesame"],
+        max_calories=600,
+        history=history,
+    )
+    # Assistant turns must not add constraints; user turns must persist.
+    assert resolved["exclude_allergens"] == ["sesame", "peanut"]
+    assert resolved["diets"] == ["vegan"]
+    assert resolved["max_calories"] == 450
+    assert resolved["exclude_traces"] is True
+
+
+def test_filter_dishes_for_chat_never_returns_unsafe_dishes(seed_dishes):
+    history = [{"role": "user", "content": "Fıstık alerjim var"}]
+    dishes, constraints = filter_dishes_for_chat(seed_dishes, "Bir tatlı önerir misin?", history=history)
+
+    assert "peanut" in constraints["exclude_allergens"]
+    assert constraints["category"] == "dessert"
+    # The only dessert carries a peanut trace warning, so nothing should be recommended.
+    assert dishes == []
