@@ -32,6 +32,16 @@ export async function applyFilters() {
   }
 
   try {
+    const clientSortFields = {
+      protein: "protein_g",
+      carbs: "carbs_g",
+      fat: "fat_g"
+    };
+    const spiceRank = { none: 0, mild: 1, medium: 2, hot: 3 };
+    const [sortField, sortDir] = activeFilters.sort.split("-");
+    const clientSortKey = clientSortFields[sortField];
+    const isSpiceSort = sortField === "spice";
+
     const apiParams = {
       search: activeFilters.search || undefined,
       category: activeFilters.category === "all" ? undefined : activeFilters.category,
@@ -40,11 +50,28 @@ export async function applyFilters() {
       diets: activeFilters.diets.length > 0 ? activeFilters.diets : undefined,
       maxCalories: activeFilters.maxCalories < 1200 ? activeFilters.maxCalories : undefined,
       maxSpiceLevel: activeFilters.maxSpiceLevel !== "all" ? Number(activeFilters.maxSpiceLevel) : undefined,
-      sort: activeFilters.sort !== "default" ? activeFilters.sort : undefined
+      sort: activeFilters.sort !== "default" && !clientSortKey && !isSpiceSort ? activeFilters.sort : undefined
     };
 
     const dishes = await getMenu(apiParams);
-    renderMenu(Array.isArray(dishes) ? dishes : []);
+    const list = Array.isArray(dishes) ? [...dishes] : [];
+
+    // client-side sort for nutrition macros and spice level
+    if (clientSortKey) {
+      list.sort((a, b) => {
+        const valA = a.nutrition_facts?.[clientSortKey] ?? 0;
+        const valB = b.nutrition_facts?.[clientSortKey] ?? 0;
+        return sortDir === "desc" ? valB - valA : valA - valB;
+      });
+    } else if (isSpiceSort) {
+      list.sort((a, b) => {
+        const valA = spiceRank[String(a.spice_level || "none").toLowerCase()] ?? 0;
+        const valB = spiceRank[String(b.spice_level || "none").toLowerCase()] ?? 0;
+        return sortDir === "desc" ? valB - valA : valA - valB;
+      });
+    }
+
+    renderMenu(list);
   } catch (error) {
     console.error("Failed to load menu:", error);
     if (menuGrid) {
@@ -145,17 +172,48 @@ if (spiceSelect) {
   });
 }
 
-// sort dropdown
-const sortOptions = document.querySelectorAll("[data-sort]");
-sortOptions.forEach((option) => {
-  option.addEventListener("click", (e) => {
-    e.preventDefault();
-    sortOptions.forEach((o) => o.classList.remove("active"));
-    option.classList.add("active");
-    activeFilters.sort = option.dataset.sort || "default";
+// compact sort select + direction toggle button
+const sortFieldSelect = document.getElementById("sort-field-select");
+const sortDirBtn = document.getElementById("sort-dir-btn");
+const sortDirIcon = document.getElementById("sort-dir-icon");
+let currentSortDir = "asc";
+
+function updateSortDirUI() {
+  const field = sortFieldSelect ? sortFieldSelect.value : "default";
+  if (!sortDirBtn || !sortDirIcon) return;
+
+  if (field === "default") {
+    sortDirBtn.disabled = true;
+    sortDirIcon.className = "bi bi-arrow-down-up";
+    sortDirBtn.title = "Select a sort option first";
+  } else {
+    sortDirBtn.disabled = false;
+    sortDirIcon.className = currentSortDir === "asc" ? "bi bi-arrow-up" : "bi bi-arrow-down";
+    sortDirBtn.title = currentSortDir === "asc" ? "Ascending (click to reverse)" : "Descending (click to reverse)";
+  }
+}
+
+if (sortFieldSelect) {
+  sortFieldSelect.addEventListener("change", () => {
+    const field = sortFieldSelect.value;
+    // default to high-to-low for protein and spice, low-to-high for others
+    currentSortDir = field === "protein" || field === "spice" ? "desc" : "asc";
+    activeFilters.sort = field === "default" ? "default" : `${field}-${currentSortDir}`;
+    updateSortDirUI();
     applyFilters();
   });
-});
+}
+
+if (sortDirBtn) {
+  sortDirBtn.addEventListener("click", () => {
+    const field = sortFieldSelect ? sortFieldSelect.value : "default";
+    if (field === "default") return;
+    currentSortDir = currentSortDir === "asc" ? "desc" : "asc";
+    activeFilters.sort = `${field}-${currentSortDir}`;
+    updateSortDirUI();
+    applyFilters();
+  });
+}
 
 // reset filters button
 const resetBtn = document.getElementById("reset-filters-btn");
@@ -198,10 +256,10 @@ if (resetBtn) {
     activeFilters.maxSpiceLevel = "all";
 
     // reset sort
-    sortOptions.forEach((o) => o.classList.remove("active"));
-    const defSort = document.querySelector("[data-sort='default']");
-    if (defSort) defSort.classList.add("active");
+    if (sortFieldSelect) sortFieldSelect.value = "default";
+    currentSortDir = "asc";
     activeFilters.sort = "default";
+    updateSortDirUI();
 
     applyFilters();
   });

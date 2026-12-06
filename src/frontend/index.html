@@ -118,7 +118,7 @@
             <div class="form-check form-switch small mb-0">
               <input class="form-check-input" type="checkbox" id="exclude-traces-toggle" checked>
               <label class="form-check-label text-muted" for="exclude-traces-toggle">
-                Also exclude cross-contamination risk <span class="badge bg-secondary-subtle text-secondary">may_contain_traces</span>
+                Also exclude cross-contamination risk (traces)
               </label>
             </div>
           </div>
@@ -208,14 +208,14 @@
           <!-- Spice Level Dropdown -->
           <div class="col-md-3">
             <label for="spice-select" class="form-label fw-bold text-dark small text-uppercase mb-1">
-              <i class="bi bi-fire text-danger me-1"></i> Spice Level
+              <i class="bi bi-fire text-danger me-1"></i> Max Spice Level
             </label>
             <select class="form-select form-select-sm" id="spice-select">
               <option value="all" selected>Any Spice Level</option>
-              <option value="0">Mild / No Spice (0)</option>
-              <option value="1">Lightly Spicy (1)</option>
-              <option value="2">Medium Spicy (2)</option>
-              <option value="3">Extra Hot (3)</option>
+              <option value="0">No Spice (0)</option>
+              <option value="1">Mild (1)</option>
+              <option value="2">Medium (2)</option>
+              <option value="3">Hot (3)</option>
             </select>
           </div>
 
@@ -225,21 +225,26 @@
     </section>
 
     <!-- Menu Results Header -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
         <h2 class="h5 fw-bold mb-0 text-dark">Menu Dishes</h2>
         <span class="text-muted small" id="menu-counter">Loading dishes...</span>
       </div>
-      <div class="dropdown">
-        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-          <i class="bi bi-sort-down me-1"></i> Sort By
+      <div class="input-group input-group-sm" id="sort-controls" style="width: auto;">
+        <span class="input-group-text bg-white text-muted"><i class="bi bi-sort-down"></i></span>
+        <select class="form-select" id="sort-field-select" aria-label="Sort dishes by">
+          <option value="default" selected>Recommended</option>
+          <option value="price">Price</option>
+          <option value="calorie">Calories</option>
+          <option value="protein">Protein</option>
+          <option value="carbs">Carbs</option>
+          <option value="fat">Fat</option>
+          <option value="spice">Spice Level</option>
+          <option value="name">Name</option>
+        </select>
+        <button class="btn btn-outline-secondary" type="button" id="sort-dir-btn" title="Toggle sort direction" disabled>
+          <i class="bi bi-arrow-down-up" id="sort-dir-icon"></i>
         </button>
-        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortDropdown">
-          <li><a class="dropdown-item active" href="#" data-sort="default">Recommended</a></li>
-          <li><a class="dropdown-item" href="#" data-sort="calorie-asc">Calories: Low to High</a></li>
-          <li><a class="dropdown-item" href="#" data-sort="calorie-desc">Calories: High to Low</a></li>
-          <li><a class="dropdown-item" href="#" data-sort="name-asc">Name: A - Z</a></li>
-        </ul>
       </div>
     </div>
 

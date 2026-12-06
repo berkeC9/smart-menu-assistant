@@ -12,7 +12,7 @@ let currentDishes = [];
 
 // helper to create allergen badge html
 function createAllergenBadge(allergenCode, isTrace = false) {
-  const formattedName = allergenCode.replace("_", " ");
+  const formattedName = allergenCode.replace(/_/g, " ");
   if (isTrace) {
     return `<span class="badge badge-allergen badge-allergen-traces" title="May contain traces">Trace: ${formattedName}</span>`;
   }
@@ -46,6 +46,12 @@ export function createDishCard(dish) {
 
   const dietBadges = createDietaryBadges(dish);
 
+  // plain spice badge for spicy dishes
+  const spiceVal = dish.spice_level ? String(dish.spice_level).toLowerCase() : "none";
+  const spiceBadge = spiceVal !== "none"
+    ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">${spiceVal.charAt(0).toUpperCase() + spiceVal.slice(1)}</span>`
+    : "";
+
   const imageHtml = dish.image_url
     ? `<img src="${dish.image_url}" class="dish-card-image" alt="${dish.name}" loading="lazy">`
     : `<div class="text-center p-4 text-muted"><i class="bi bi-egg-fried fs-1 opacity-50"></i></div>`;
@@ -70,7 +76,10 @@ export function createDishCard(dish) {
             ${allAllergens ? `<div class="d-flex flex-wrap gap-1 mb-3">${allAllergens}</div>` : ""}
             
             <div class="dish-card-footer d-flex justify-content-between align-items-center">
-              <small class="text-muted">${dish.serving_size ? dish.serving_size : ""}</small>
+              <div class="d-flex align-items-center gap-2">
+                <small class="text-muted">${dish.serving_size ? dish.serving_size : ""}</small>
+                ${spiceBadge}
+              </div>
               <button class="btn btn-outline-primary btn-sm rounded-pill view-dish-btn" data-dish-id="${dish.id}">
                 View Details
               </button>
@@ -134,9 +143,9 @@ export function openDishModal(dish) {
   const fatEl = document.getElementById("modal-dish-fat");
 
   if (calEl) calEl.textContent = nutrition.calories ?? dish.calories ?? "-";
-  if (proEl) proEl.textContent = nutrition.protein_g ? `${nutrition.protein_g}g` : "-";
-  if (carbEl) carbEl.textContent = nutrition.carbs_g ? `${nutrition.carbs_g}g` : "-";
-  if (fatEl) fatEl.textContent = nutrition.fat_g ? `${nutrition.fat_g}g` : "-";
+  if (proEl) proEl.textContent = nutrition.protein_g != null ? `${nutrition.protein_g}g` : "-";
+  if (carbEl) carbEl.textContent = nutrition.carbs_g != null ? `${nutrition.carbs_g}g` : "-";
+  if (fatEl) fatEl.textContent = nutrition.fat_g != null ? `${nutrition.fat_g}g` : "-";
 
   // ingredients
   const ingEl = document.getElementById("modal-dish-ingredients");
@@ -161,7 +170,7 @@ export function openDishModal(dish) {
   const tracesText = document.getElementById("modal-dish-traces");
   if (tracesAlert && tracesText) {
     if (Array.isArray(dish.may_contain_traces) && dish.may_contain_traces.length > 0) {
-      tracesText.textContent = dish.may_contain_traces.join(", ");
+      tracesText.textContent = dish.may_contain_traces.map((t) => t.replace(/_/g, " ")).join(", ");
       tracesAlert.classList.remove("d-none");
     } else {
       tracesAlert.classList.add("d-none");
@@ -209,3 +218,30 @@ if (menuGrid) {
     }
   });
 }
+
+// listen for dish selection events from chat recommendation cards
+document.addEventListener("sma:show-dish", async (e) => {
+  const { dish, dishId } = e.detail || {};
+
+  if (dish) {
+    openDishModal(dish);
+    return;
+  }
+
+  if (dishId != null) {
+    const cachedDish = currentDishes.find((d) => d.id === Number(dishId));
+    if (cachedDish) {
+      openDishModal(cachedDish);
+      return;
+    }
+
+    try {
+      const fetchedDish = await getDishById(dishId);
+      if (fetchedDish) {
+        openDishModal(fetchedDish);
+      }
+    } catch (error) {
+      console.error("Failed to fetch dish details:", error);
+    }
+  }
+});

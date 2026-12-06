@@ -112,6 +112,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  cursor: pointer;
 }
 
 .dish-card:hover {
@@ -293,6 +294,10 @@ body {
   font-size: 0.85rem;
 }
 
+#dishDetailModal .modal-content {
+  border-radius: var(--sma-border-radius);
+}
+
 .dish-modal-image-wrapper {
   height: 240px;
 }
@@ -321,7 +326,29 @@ body {
     height: 180px;
   }
 
+  .dish-card-body {
+    padding: 1rem;
+  }
+
+  .dish-modal-image-wrapper {
+    height: 190px;
+  }
+
   .filter-card .card-body {
     padding: 1.25rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .dish-modal-image-wrapper {
+    height: 160px;
+  }
+
+  .nutrition-box {
+    padding: 0.75rem !important;
+  }
+
+  #dishDetailModal .modal-title {
+    font-size: 1.2rem !important;
   }
 }
