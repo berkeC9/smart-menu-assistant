@@ -483,6 +483,8 @@ export function clearConversation() {
 
 function bindEvents() {
   els.toggleBtn.addEventListener("click", toggleChat);
+  const heroChatBtn = document.getElementById("hero-open-chat-btn");
+  if (heroChatBtn) heroChatBtn.addEventListener("click", openChat);
   if (els.closeBtn) els.closeBtn.addEventListener("click", closeChat);
   if (els.clearBtn) els.clearBtn.addEventListener("click", clearConversation);
 

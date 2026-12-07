@@ -261,6 +261,11 @@ if (resetBtn) {
     activeFilters.sort = "default";
     updateSortDirUI();
 
+    const filtersContainer = document.getElementById("filters-container");
+    if (filtersContainer) {
+      filtersContainer.dispatchEvent(new Event("change"));
+    }
+
     applyFilters();
   });
 }
