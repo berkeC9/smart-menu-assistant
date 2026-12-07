@@ -225,3 +225,28 @@ def test_menu_unknown_filters_return_empty_list(client):
     response = client.get("/api/menu", params={"search": "pizza-that-does-not-exist"})
     assert response.status_code == 200
     assert response.json() == []
+
+
+# ---------------------------------------------------------------------------
+# /api/menu/{id}
+# ---------------------------------------------------------------------------
+
+
+def test_get_dish_by_id(client):
+    response = client.get("/api/menu/9")
+    assert response.status_code == 200
+    dish = response.json()
+    assert dish["id"] == 9
+    assert dish["name"] == "Herb-Crusted Grilled Salmon"
+    assert dish["allergens"] == ["seafood"]
+
+
+def test_get_missing_dish_returns_404(client):
+    response = client.get("/api/menu/9999")
+    assert response.status_code == 404
+    assert "9999" in response.json()["detail"]
+
+
+def test_get_dish_with_invalid_id_returns_422(client):
+    response = client.get("/api/menu/not-a-number")
+    assert response.status_code == 422
