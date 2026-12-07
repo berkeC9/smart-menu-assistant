@@ -131,7 +131,7 @@ function appendMessage(role, text, { isError = false } = {}) {
     const avatar = document.createElement("div");
     avatar.className = "chat-message-avatar";
     avatar.setAttribute("aria-hidden", "true");
-    avatar.innerHTML = '<i class="bi bi-stars"></i>';
+    avatar.innerHTML = '<i class="bi bi-chat-square-text"></i>';
     wrapper.appendChild(avatar);
   }
 
@@ -172,7 +172,7 @@ function showTyping() {
   wrapper.id = "chat-typing-indicator";
   wrapper.setAttribute("aria-label", "Assistant is typing");
   wrapper.innerHTML = `
-    <div class="chat-message-avatar" aria-hidden="true"><i class="bi bi-stars"></i></div>
+    <div class="chat-message-avatar" aria-hidden="true"><i class="bi bi-chat-square-text"></i></div>
     <div class="chat-bubble chat-typing"><span></span><span></span><span></span></div>
   `;
   els.messages.appendChild(wrapper);

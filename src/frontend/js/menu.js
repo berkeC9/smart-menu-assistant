@@ -52,26 +52,38 @@ export function createDishCard(dish) {
     ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">${spiceVal.charAt(0).toUpperCase() + spiceVal.slice(1)}</span>`
     : "";
 
+  const nutrition = dish.nutrition_facts || {};
+  const macroStrip = nutrition.protein_g != null
+    ? `<div class="dish-macro-strip">
+         <span>Protein ${nutrition.protein_g}g</span>
+         <span class="dish-macro-dot">&middot;</span>
+         <span>Carbs ${nutrition.carbs_g ?? 0}g</span>
+         <span class="dish-macro-dot">&middot;</span>
+         <span>Fat ${nutrition.fat_g ?? 0}g</span>
+       </div>`
+    : "";
+
   const imageHtml = dish.image_url
     ? `<img src="${dish.image_url}" class="dish-card-image" alt="${dish.name}" loading="lazy">`
     : `<div class="text-center p-4 text-muted"><i class="bi bi-egg-fried fs-1 opacity-50"></i></div>`;
 
   return `
     <div class="col">
-      <div class="card dish-card h-100 shadow-sm" data-dish-id="${dish.id}">
+      <div class="card dish-card h-100" data-dish-id="${dish.id}">
         <div class="dish-card-image-wrapper">
-          <span class="badge bg-dark dish-card-category-badge">${category}</span>
+          <span class="dish-card-category-badge">${category}</span>
           ${imageHtml}
           <span class="dish-card-calories-badge">${calories} kcal</span>
         </div>
         <div class="dish-card-body">
-          <div class="d-flex justify-content-between align-items-start mb-1">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
             <h5 class="dish-card-title mb-0">${dish.name}</h5>
-            <span class="badge bg-success-subtle text-success fw-bold ms-2">${price}</span>
+            <span class="dish-price-tag">${price}</span>
           </div>
           <p class="dish-card-description">${dish.description || ""}</p>
           
           <div class="mt-auto">
+            ${macroStrip}
             ${dietBadges ? `<div class="d-flex flex-wrap gap-1 mb-2">${dietBadges}</div>` : ""}
             ${allAllergens ? `<div class="d-flex flex-wrap gap-1 mb-3">${allAllergens}</div>` : ""}
             
@@ -80,7 +92,7 @@ export function createDishCard(dish) {
                 <small class="text-muted">${dish.serving_size ? dish.serving_size : ""}</small>
                 ${spiceBadge}
               </div>
-              <button class="btn btn-outline-primary btn-sm rounded-pill view-dish-btn" data-dish-id="${dish.id}">
+              <button class="btn btn-sm rounded-pill view-dish-btn" data-dish-id="${dish.id}">
                 View Details
               </button>
             </div>

@@ -11,15 +11,30 @@ const activeFilters = {
   excludeTraces: true,
   diets: [],
   maxCalories: 1200,
-  maxSpiceLevel: "all",
   sort: "default"
 };
 
 const menuGrid = document.getElementById("menu-grid");
+const activeFiltersBadge = document.getElementById("active-filters-badge");
 let searchDebounceTimer = null;
+
+// count non-default filters and update sidebar badge
+function updateActiveFilterBadge() {
+  if (!activeFiltersBadge) return;
+  let count = 0;
+  if (activeFilters.search) count += 1;
+  if (activeFilters.category !== "all") count += 1;
+  count += activeFilters.excludeAllergens.length;
+  count += activeFilters.diets.length;
+  if (activeFilters.maxCalories < 1200) count += 1;
+
+  activeFiltersBadge.textContent = String(count);
+  activeFiltersBadge.classList.toggle("d-none", count === 0);
+}
 
 // fetch dishes from api and update grid
 export async function applyFilters() {
+  updateActiveFilterBadge();
   if (menuGrid) {
     menuGrid.innerHTML = `
       <div class="col-12 text-center py-5">
@@ -49,7 +64,6 @@ export async function applyFilters() {
       excludeTraces: activeFilters.excludeTraces,
       diets: activeFilters.diets.length > 0 ? activeFilters.diets : undefined,
       maxCalories: activeFilters.maxCalories < 1200 ? activeFilters.maxCalories : undefined,
-      maxSpiceLevel: activeFilters.maxSpiceLevel !== "all" ? Number(activeFilters.maxSpiceLevel) : undefined,
       sort: activeFilters.sort !== "default" && !clientSortKey && !isSpiceSort ? activeFilters.sort : undefined
     };
 
@@ -163,15 +177,6 @@ if (calorieRange && calorieDisplay) {
   });
 }
 
-// spice level dropdown
-const spiceSelect = document.getElementById("spice-select");
-if (spiceSelect) {
-  spiceSelect.addEventListener("change", (e) => {
-    activeFilters.maxSpiceLevel = e.target.value;
-    applyFilters();
-  });
-}
-
 // compact sort select + direction toggle button
 const sortFieldSelect = document.getElementById("sort-field-select");
 const sortDirBtn = document.getElementById("sort-dir-btn");
@@ -250,10 +255,6 @@ if (resetBtn) {
       calorieDisplay.textContent = "1200 kcal";
       activeFilters.maxCalories = 1200;
     }
-
-    // reset spice dropdown
-    if (spiceSelect) spiceSelect.value = "all";
-    activeFilters.maxSpiceLevel = "all";
 
     // reset sort
     if (sortFieldSelect) sortFieldSelect.value = "default";
