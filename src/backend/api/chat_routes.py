@@ -15,7 +15,9 @@ def _record_chat_turn(
     user_message: str,
     assistant_reply: str,
     excluded_allergens: list[str],
+    exclude_traces: bool,
     recommended_ids: list[int],
+    safe_dish_count: int,
 ) -> None:
     """Persist chat turn to SQLite when the optional database module is available."""
     try:
@@ -38,10 +40,13 @@ def _record_chat_turn(
             "message": user_message,
             "assistant_reply": assistant_reply,
             "reply": assistant_reply,
+            "excluded_allergens": excluded_allergens,
             "exclude_allergens": excluded_allergens,
             "allergens": excluded_allergens,
+            "exclude_traces": exclude_traces,
             "recommended_dish_ids": recommended_ids,
             "recommended_ids": recommended_ids,
+            "safe_dish_count": safe_dish_count,
         }
         for name in params:
             if name in mapping:
@@ -81,7 +86,9 @@ async def chat_with_assistant(payload: ChatRequest) -> ChatResponse:
         user_message=payload.message,
         assistant_reply=reply_text,
         excluded_allergens=[a.value for a in active_allergens],
+        exclude_traces=bool(constraints.get("exclude_traces", True)),
         recommended_ids=[dish.id for dish in recommended_dishes],
+        safe_dish_count=len(safe_dishes),
     )
 
     return ChatResponse(

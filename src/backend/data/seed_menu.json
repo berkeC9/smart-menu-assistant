@@ -30,7 +30,8 @@
       "fiber_g": 4.0,
       "sodium_mg": 480
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/tomato-basil-soup.jpg"
   },
   {
     "id": 2,
@@ -51,7 +52,9 @@
       "lime juice"
     ],
     "allergens": [],
-    "may_contain_traces": ["sesame"],
+    "may_contain_traces": [
+      "sesame"
+    ],
     "is_vegan": true,
     "is_vegetarian": true,
     "is_gluten_free": true,
@@ -64,7 +67,8 @@
       "fiber_g": 9.5,
       "sodium_mg": 510
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/spicy-lentil-coconut-soup.jpg"
   },
   {
     "id": 3,
@@ -84,8 +88,14 @@
       "sunflower oil",
       "paprika"
     ],
-    "allergens": ["seafood", "gluten", "egg"],
-    "may_contain_traces": ["dairy"],
+    "allergens": [
+      "seafood",
+      "gluten",
+      "egg"
+    ],
+    "may_contain_traces": [
+      "dairy"
+    ],
     "is_vegan": false,
     "is_vegetarian": false,
     "is_gluten_free": false,
@@ -98,7 +108,8 @@
       "fiber_g": 1.5,
       "sodium_mg": 620
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/crispy-calamari.jpg"
   },
   {
     "id": 4,
@@ -112,8 +123,13 @@
       "flaky sea salt",
       "toasted sesame oil"
     ],
-    "allergens": ["soy", "sesame"],
-    "may_contain_traces": ["peanut"],
+    "allergens": [
+      "soy",
+      "sesame"
+    ],
+    "may_contain_traces": [
+      "peanut"
+    ],
     "is_vegan": true,
     "is_vegetarian": true,
     "is_gluten_free": true,
@@ -126,7 +142,8 @@
       "fiber_g": 6.0,
       "sodium_mg": 390
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/edamame-pods.jpg"
   },
   {
     "id": 5,
@@ -145,8 +162,13 @@
       "whole wheat pita",
       "paprika"
     ],
-    "allergens": ["sesame", "gluten"],
-    "may_contain_traces": ["tree_nut"],
+    "allergens": [
+      "sesame",
+      "gluten"
+    ],
+    "may_contain_traces": [
+      "tree_nut"
+    ],
     "is_vegan": true,
     "is_vegetarian": true,
     "is_gluten_free": false,
@@ -159,7 +181,8 @@
       "fiber_g": 8.0,
       "sodium_mg": 540
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/roasted-garlic-hummus.jpg"
   },
   {
     "id": 6,
@@ -193,7 +216,8 @@
       "fiber_g": 9.0,
       "sodium_mg": 430
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/mediterranean-quinoa-salad.jpg"
   },
   {
     "id": 7,
@@ -213,7 +237,12 @@
       "lemon juice",
       "olive oil"
     ],
-    "allergens": ["dairy", "gluten", "egg", "seafood"],
+    "allergens": [
+      "dairy",
+      "gluten",
+      "egg",
+      "seafood"
+    ],
     "may_contain_traces": [],
     "is_vegan": false,
     "is_vegetarian": false,
@@ -227,7 +256,8 @@
       "fiber_g": 3.5,
       "sodium_mg": 780
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/chicken-caesar-salad.jpg"
   },
   {
     "id": 8,
@@ -248,8 +278,14 @@
       "lime juice",
       "chili garlic sauce"
     ],
-    "allergens": ["peanut", "soy", "sesame"],
-    "may_contain_traces": ["tree_nut"],
+    "allergens": [
+      "peanut",
+      "soy",
+      "sesame"
+    ],
+    "may_contain_traces": [
+      "tree_nut"
+    ],
     "is_vegan": true,
     "is_vegetarian": true,
     "is_gluten_free": true,
@@ -262,7 +298,8 @@
       "fiber_g": 5.5,
       "sodium_mg": 690
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/thai-peanut-noodle-salad.jpg"
   },
   {
     "id": 9,
@@ -281,7 +318,9 @@
       "olive oil",
       "sea salt"
     ],
-    "allergens": ["seafood"],
+    "allergens": [
+      "seafood"
+    ],
     "may_contain_traces": [],
     "is_vegan": false,
     "is_vegetarian": false,
@@ -295,7 +334,8 @@
       "fiber_g": 4.5,
       "sodium_mg": 490
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/grilled-salmon.jpg"
   },
   {
     "id": 10,
@@ -328,7 +368,8 @@
       "fiber_g": 4.0,
       "sodium_mg": 460
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/lemon-herb-chicken.jpg"
   },
   {
     "id": 11,
@@ -348,8 +389,13 @@
       "garlic",
       "toasted sesame seeds"
     ],
-    "allergens": ["soy", "sesame"],
-    "may_contain_traces": ["peanut"],
+    "allergens": [
+      "soy",
+      "sesame"
+    ],
+    "may_contain_traces": [
+      "peanut"
+    ],
     "is_vegan": true,
     "is_vegetarian": true,
     "is_gluten_free": true,
@@ -362,7 +408,8 @@
       "fiber_g": 6.5,
       "sodium_mg": 640
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/tofu-broccoli-stir-fry.jpg"
   },
   {
     "id": 12,
@@ -380,8 +427,15 @@
       "olive oil",
       "cherry tomatoes"
     ],
-    "allergens": ["gluten", "egg", "dairy", "tree_nut"],
-    "may_contain_traces": ["peanut"],
+    "allergens": [
+      "gluten",
+      "egg",
+      "dairy",
+      "tree_nut"
+    ],
+    "may_contain_traces": [
+      "peanut"
+    ],
     "is_vegan": false,
     "is_vegetarian": true,
     "is_gluten_free": false,
@@ -394,7 +448,8 @@
       "fiber_g": 4.0,
       "sodium_mg": 590
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/basil-pesto-tagliatelle.jpg"
   },
   {
     "id": 13,
@@ -415,8 +470,15 @@
       "cornstarch",
       "steamed white rice"
     ],
-    "allergens": ["peanut", "soy", "sesame", "gluten"],
-    "may_contain_traces": ["tree_nut"],
+    "allergens": [
+      "peanut",
+      "soy",
+      "sesame",
+      "gluten"
+    ],
+    "may_contain_traces": [
+      "tree_nut"
+    ],
     "is_vegan": false,
     "is_vegetarian": false,
     "is_gluten_free": false,
@@ -429,7 +491,8 @@
       "fiber_g": 4.5,
       "sodium_mg": 920
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/kung-pao-chicken.jpg"
   },
   {
     "id": 14,
@@ -450,7 +513,9 @@
       "cumin"
     ],
     "allergens": [],
-    "may_contain_traces": ["soy"],
+    "may_contain_traces": [
+      "soy"
+    ],
     "is_vegan": true,
     "is_vegetarian": true,
     "is_gluten_free": true,
@@ -463,7 +528,8 @@
       "fiber_g": 12.0,
       "sodium_mg": 470
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/black-bean-avocado-tacos.jpg"
   },
   {
     "id": 15,
@@ -481,7 +547,9 @@
       "sea salt"
     ],
     "allergens": [],
-    "may_contain_traces": ["gluten"],
+    "may_contain_traces": [
+      "gluten"
+    ],
     "is_vegan": true,
     "is_vegetarian": true,
     "is_gluten_free": true,
@@ -494,7 +562,8 @@
       "fiber_g": 5.5,
       "sodium_mg": 340
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/sweet-potato-fries.jpg"
   },
   {
     "id": 16,
@@ -524,7 +593,8 @@
       "fiber_g": 2.5,
       "sodium_mg": 180
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/jasmine-rice-greens.jpg"
   },
   {
     "id": 17,
@@ -543,8 +613,16 @@
       "egg",
       "cocoa powder"
     ],
-    "allergens": ["tree_nut", "gluten", "dairy", "egg"],
-    "may_contain_traces": ["peanut", "soy"],
+    "allergens": [
+      "tree_nut",
+      "gluten",
+      "dairy",
+      "egg"
+    ],
+    "may_contain_traces": [
+      "peanut",
+      "soy"
+    ],
     "is_vegan": false,
     "is_vegetarian": true,
     "is_gluten_free": false,
@@ -557,7 +635,8 @@
       "fiber_g": 4.5,
       "sodium_mg": 160
     },
-    "is_available": true
+    "is_available": true,
+    "image_url": "images/dishes/chocolate-hazelnut-tart.jpg"
   },
   {
     "id": 18,
@@ -586,6 +665,138 @@
       "fat_g": 0.0,
       "fiber_g": 0.5,
       "sodium_mg": 15
+    },
+    "is_available": true,
+    "image_url": "images/dishes/mint-cucumber-lemonade.jpg"
+  },
+  {
+    "id": 19,
+    "name": "Wild Berry & Hibiscus Iced Tea",
+    "description": "Chilled ruby hibiscus infusion steeped with blackberries, raspberries, orange peel, and organic agave nectar.",
+    "category": "beverage",
+    "price": 4.9,
+    "serving_size": "350ml",
+    "image_url": "images/dishes/berry-hibiscus-iced-tea.jpg",
+    "ingredients": [
+      "dried hibiscus flowers",
+      "blackberries",
+      "raspberries",
+      "orange peel",
+      "agave nectar",
+      "filtered water"
+    ],
+    "allergens": [],
+    "may_contain_traces": [],
+    "is_vegan": true,
+    "is_vegetarian": true,
+    "is_gluten_free": true,
+    "spice_level": "none",
+    "nutrition_facts": {
+      "calories": 70,
+      "protein_g": 0.5,
+      "carbs_g": 17.0,
+      "fat_g": 0.0,
+      "fiber_g": 1.0,
+      "sodium_mg": 10
+    },
+    "is_available": true
+  },
+  {
+    "id": 20,
+    "name": "Roasted Almond Cold Brew Latte",
+    "description": "Slow-steeped Arabica cold brew coffee shaken over ice with house-pressed roasted almond milk and vanilla bean.",
+    "category": "beverage",
+    "price": 5.75,
+    "serving_size": "330ml",
+    "image_url": "images/dishes/almond-cold-brew-latte.jpg",
+    "ingredients": [
+      "arabica cold brew coffee",
+      "roasted almond milk",
+      "vanilla bean extract",
+      "maple syrup"
+    ],
+    "allergens": [
+      "tree_nut"
+    ],
+    "may_contain_traces": [
+      "soy"
+    ],
+    "is_vegan": true,
+    "is_vegetarian": true,
+    "is_gluten_free": true,
+    "spice_level": "none",
+    "nutrition_facts": {
+      "calories": 135,
+      "protein_g": 3.0,
+      "carbs_g": 16.0,
+      "fat_g": 6.5,
+      "fiber_g": 1.5,
+      "sodium_mg": 85
+    },
+    "is_available": true
+  },
+  {
+    "id": 21,
+    "name": "Mango Passionfruit Yogurt Smoothie",
+    "description": "Ripe Alphonso mango and tart passionfruit blended until creamy with strained Greek yogurt and wildflower honey.",
+    "category": "beverage",
+    "price": 6.25,
+    "serving_size": "360ml",
+    "image_url": "images/dishes/mango-yogurt-smoothie.jpg",
+    "ingredients": [
+      "alphonso mango",
+      "passionfruit pulp",
+      "strained greek yogurt",
+      "wildflower honey",
+      "lime zest"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "may_contain_traces": [],
+    "is_vegan": false,
+    "is_vegetarian": true,
+    "is_gluten_free": true,
+    "spice_level": "none",
+    "nutrition_facts": {
+      "calories": 210,
+      "protein_g": 9.5,
+      "carbs_g": 36.0,
+      "fat_g": 3.5,
+      "fiber_g": 2.5,
+      "sodium_mg": 65
+    },
+    "is_available": true
+  },
+  {
+    "id": 22,
+    "name": "Spiced Ginger & Turmeric Tonic",
+    "description": "Cold-pressed fresh ginger root and golden turmeric balanced with Meyer lemon juice, raw agave, and sparkling water.",
+    "category": "beverage",
+    "price": 5.2,
+    "serving_size": "330ml",
+    "image_url": "images/dishes/spiced-ginger-turmeric-tonic.jpg",
+    "ingredients": [
+      "fresh ginger juice",
+      "turmeric root",
+      "meyer lemon juice",
+      "agave syrup",
+      "black pepper pinch",
+      "sparkling water"
+    ],
+    "allergens": [],
+    "may_contain_traces": [],
+    "is_vegan": true,
+    "is_vegetarian": true,
+    "is_gluten_free": true,
+    "spice_level": "mild",
+    "nutrition_facts": {
+      "calories": 60,
+      "protein_g": 0.5,
+      "carbs_g": 14.5,
+      "fat_g": 0.0,
+      "fiber_g": 0.5,
+      "sodium_mg": 20
     },
     "is_available": true
   }
