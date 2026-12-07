@@ -54,6 +54,11 @@ def create_app() -> FastAPI:
             StaticFiles(directory=str(FRONTEND_DIR / "js"), check_dir=False),
             name="js",
         )
+        application.mount(
+            "/images",
+            StaticFiles(directory=str(FRONTEND_DIR / "images"), check_dir=False),
+            name="images",
+        )
 
         @application.get("/", include_in_schema=False)
         def serve_index():

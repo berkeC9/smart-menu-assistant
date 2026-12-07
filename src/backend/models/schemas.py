@@ -115,6 +115,7 @@ class DishBase(BaseModel):
     category: DishCategory
     price: float = Field(..., gt=0, le=1000)
     serving_size: Optional[str] = Field(default=None, max_length=50)
+    image_url: Optional[str] = Field(default=None, max_length=300)
     ingredients: list[str] = Field(..., min_length=1)
     allergens: list[Allergen] = Field(default_factory=list)
     may_contain_traces: list[Allergen] = Field(default_factory=list)
@@ -162,6 +163,7 @@ class DishUpdate(BaseModel):
     category: Optional[DishCategory] = None
     price: Optional[float] = Field(default=None, gt=0, le=1000)
     serving_size: Optional[str] = Field(default=None, max_length=50)
+    image_url: Optional[str] = Field(default=None, max_length=300)
     ingredients: Optional[list[str]] = Field(default=None, min_length=1)
     allergens: Optional[list[Allergen]] = None
     may_contain_traces: Optional[list[Allergen]] = None

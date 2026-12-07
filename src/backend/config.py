@@ -9,7 +9,7 @@ class Settings:
 
     def __init__(self) -> None:
         self.app_name: str = "Smart Menu Assistant API"
-        self.app_version: str = "0.1.0"
+        self.app_version: str = "1.0.0"
         self.app_env: str = os.getenv("APP_ENV", "development")
         self.app_host: str = os.getenv("APP_HOST", "127.0.0.1")
         self.app_port: int = int(os.getenv("APP_PORT", "8000"))
