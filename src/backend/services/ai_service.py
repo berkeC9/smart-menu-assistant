@@ -222,7 +222,7 @@ async def _call_gemini(
     history: Sequence[ChatMessage],
 ) -> str:
     """Send a chat completion request to the Google Gemini REST API."""
-    model = settings.llm_model or "gemini-2.5-flash"
+    model = settings.llm_model or "gemini-3.1-flash-lite"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
     contents: list[dict[str, Any]] = []

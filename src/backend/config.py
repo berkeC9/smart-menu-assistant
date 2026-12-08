@@ -17,7 +17,7 @@ class Settings:
 
         self.llm_provider: str = os.getenv("LLM_PROVIDER", "gemini")
         self.llm_api_key: str = os.getenv("LLM_API_KEY", "")
-        self.llm_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+        self.llm_model: str = os.getenv("LLM_MODEL", "gemini-3.1-flash-lite")
 
         raw_origins = os.getenv("CORS_ORIGINS", "*")
         self.cors_origins: list[str] = [
