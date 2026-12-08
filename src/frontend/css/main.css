@@ -2,22 +2,21 @@
    Smart Menu Assistant - Main Stylesheet
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   Root Variables & Page Colors
-   -------------------------------------------------------------------------- */
 :root {
   --sma-primary: #2563eb;
   --sma-primary-dark: #1d4ed8;
   --sma-accent: #16a34a;
   --sma-danger: #dc2626;
   --sma-warning: #f59e0b;
-  --sma-bg-page: #f8fafc;
+  --sma-bg-page: #f5f7fa;
   --sma-card-bg: #ffffff;
   --sma-card-border: #e2e8f0;
   --sma-text-main: #0f172a;
   --sma-text-muted: #64748b;
-  --sma-border-radius: 0.75rem;
-  --sma-transition: all 0.2s ease-in-out;
+  --sma-border-radius: 0.85rem;
+  --sma-shadow-soft: 0 2px 12px rgba(15, 23, 42, 0.04);
+  --sma-shadow-hover: 0 12px 26px rgba(15, 23, 42, 0.09);
+  --sma-transition: all 0.18s ease-in-out;
 }
 
 body {
@@ -32,68 +31,262 @@ body {
 /* --------------------------------------------------------------------------
    Navbar & Hero Layout
    -------------------------------------------------------------------------- */
+.sma-navbar {
+  background-color: #0f172a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
 .navbar-brand .brand-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 34px;
   height: 34px;
-  background: rgba(255, 255, 255, 0.15);
+  background-color: rgba(255, 255, 255, 0.12);
   border-radius: 8px;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
 }
 
 .hero-section {
-  background: linear-gradient(180deg, #ffffff 0%, var(--sma-bg-page) 100%);
+  background-color: #ffffff;
+}
+
+.hero-title {
+  font-size: clamp(1.55rem, 2.4vw, 2.05rem);
+  letter-spacing: -0.02em;
+}
+
+.hero-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  background-color: #f8fafc;
+  border: 1px solid var(--sma-card-border);
+  cursor: pointer;
+  transition: var(--sma-transition);
+}
+
+.hero-chat-btn:hover {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.hero-chat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background-color: var(--sma-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
 }
 
 /* --------------------------------------------------------------------------
-   Filter Card & Interactive Pills
+   Left Filter Sidebar
    -------------------------------------------------------------------------- */
 .filter-card {
   border-radius: var(--sma-border-radius);
   background-color: var(--sma-card-bg);
-  border: 1px solid var(--sma-card-border);
+  border: 1px solid var(--sma-card-border) !important;
+  box-shadow: var(--sma-shadow-soft);
+}
+
+@media (min-width: 992px) {
+  .filter-sidebar {
+    position: sticky;
+    top: 76px;
+  }
+}
+
+.filter-sidebar-header {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.filter-sidebar-body {
+  padding: 0.95rem 1rem;
+}
+
+.filter-reset-btn {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  transition: var(--sma-transition);
+}
+
+.filter-reset-btn:hover {
+  background-color: #f1f5f9;
+  color: var(--sma-text-main);
+  border-color: #cbd5e1;
+}
+
+.filter-section {
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.filter-section-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #475569;
+  margin-bottom: 0.48rem;
+}
+
+.sma-search-box {
+  position: relative;
+}
+
+.sma-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.sma-search-input {
+  padding-left: 2.15rem;
+  padding-top: 0.42rem;
+  padding-bottom: 0.42rem;
+  font-size: 0.84rem;
+  border-radius: 0.55rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  transition: var(--sma-transition);
+}
+
+.sma-search-input:focus {
+  background-color: #ffffff;
+  border-color: var(--sma-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.sidebar-category-list,
+.sidebar-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.38rem;
 }
 
 .category-btn {
   font-weight: 500;
+  font-size: 0.78rem;
+  color: #334155;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  text-align: left;
+  padding: 0.38rem 0.6rem;
   transition: var(--sma-transition);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .category-btn:hover {
-  background-color: var(--sma-primary-dark);
-  color: #ffffff;
-  border-color: var(--sma-primary-dark);
+  background-color: #eff6ff;
+  color: var(--sma-primary);
+  border-color: #bfdbfe;
 }
 
 .category-btn.active {
   background-color: var(--sma-primary);
   color: #ffffff;
   border-color: var(--sma-primary);
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
 }
 
-.allergen-pill,
-.diet-pill {
-  transition: var(--sma-transition);
+.allergen-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-weight: 500;
+  font-size: 0.77rem;
+  color: #991b1b;
+  background-color: #fff5f5;
+  border: 1px solid #fecaca;
+  border-radius: 0.5rem;
+  text-align: left;
+  padding: 0.34rem 0.58rem;
   cursor: pointer;
+  transition: var(--sma-transition);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.allergen-pill:hover {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  color: #7f1d1d;
 }
 
 .btn-check:checked + .allergen-pill {
   background-color: var(--sma-danger) !important;
   color: #ffffff !important;
   border-color: var(--sma-danger) !important;
-  box-shadow: 0 2px 6px rgba(220, 53, 69, 0.25);
   text-decoration: line-through;
+}
+
+.diet-pill {
+  font-weight: 500;
+  font-size: 0.76rem;
+  color: #166534;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 0.32rem 0.68rem;
+  cursor: pointer;
+  transition: var(--sma-transition);
+}
+
+.diet-pill:hover {
+  background-color: #dcfce7;
+  border-color: #86efac;
+  color: #14532d;
 }
 
 .btn-check:checked + .diet-pill {
   background-color: var(--sma-accent) !important;
   color: #ffffff !important;
   border-color: var(--sma-accent) !important;
-  box-shadow: 0 2px 6px rgba(25, 135, 84, 0.25);
+}
+
+.traces-switch-box {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.42rem 0.65rem;
+}
+
+.traces-switch-box .form-check-label {
+  font-size: 0.75rem;
+  color: #475569;
+  cursor: pointer;
+}
+
+.calorie-value-pill {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: #92400e;
+  background-color: #fef3c7;
+  border: 1px solid #fde68a;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
 }
 
 .form-range::-webkit-slider-thumb {
@@ -101,12 +294,67 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Dish Cards - Container & Image Dimensions
+   Menu Header & Sort Bar
+   -------------------------------------------------------------------------- */
+.menu-toolbar {
+  background-color: #ffffff;
+  border: 1px solid var(--sma-card-border);
+  border-radius: var(--sma-border-radius);
+  padding: 0.68rem 1rem;
+  box-shadow: var(--sma-shadow-soft);
+}
+
+.menu-counter-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #475569;
+  background-color: #f1f5f9;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+}
+
+.sma-sort-group {
+  width: auto;
+}
+
+.sma-sort-group .input-group-text {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.sma-sort-group .form-select {
+  border-color: #e2e8f0;
+  font-size: 0.8rem;
+  color: #1e293b;
+}
+
+.sma-sort-group .form-select:focus {
+  border-color: var(--sma-primary);
+  box-shadow: none;
+}
+
+.sort-dir-btn {
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  color: #334155;
+}
+
+.sort-dir-btn:hover:not(:disabled) {
+  background-color: #eff6ff;
+  color: var(--sma-primary);
+  border-color: #bfdbfe;
+}
+
+/* --------------------------------------------------------------------------
+   Dish Cards
    -------------------------------------------------------------------------- */
 .dish-card {
   border-radius: var(--sma-border-radius);
   background-color: var(--sma-card-bg);
   border: 1px solid var(--sma-card-border);
+  box-shadow: var(--sma-shadow-soft);
   transition: var(--sma-transition);
   height: 100%;
   display: flex;
@@ -116,15 +364,15 @@ body {
 }
 
 .dish-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
-  border-color: #ced4da;
+  transform: translateY(-3px);
+  box-shadow: var(--sma-shadow-hover) !important;
+  border-color: #cbd5e1;
 }
 
 .dish-card-image-wrapper {
   position: relative;
   width: 100%;
-  height: 200px;
+  height: 195px;
   background-color: #e9ecef;
   overflow: hidden;
   display: flex;
@@ -143,67 +391,116 @@ body {
   transform: scale(1.04);
 }
 
-/* --------------------------------------------------------------------------
-   Dish Cards - Typography, Overlay Badges & Footer
-   -------------------------------------------------------------------------- */
 .dish-card-category-badge {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  font-size: 0.75rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 20px;
-  backdrop-filter: blur(4px);
+  top: 10px;
+  left: 10px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+  color: #ffffff;
+  background-color: rgba(15, 23, 42, 0.78);
 }
 
 .dish-card-calories-badge {
   position: absolute;
-  bottom: 12px;
-  right: 12px;
-  font-size: 0.75rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: 20px;
-  background-color: rgba(0, 0, 0, 0.7);
+  bottom: 10px;
+  right: 10px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.24rem 0.58rem;
+  border-radius: 6px;
+  background-color: rgba(15, 23, 42, 0.78);
   color: #ffffff;
 }
 
 .dish-card-body {
-  padding: 1.25rem;
+  padding: 1.1rem 1.15rem;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
 }
 
 .dish-card-title {
-  font-size: 1.1rem;
+  font-size: 1.04rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
+  line-height: 1.3;
+  margin-bottom: 0.4rem;
   color: var(--sma-text-main);
 }
 
+.dish-price-tag {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #15803d;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 0.16rem 0.52rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
 .dish-card-description {
-  font-size: 0.875rem;
+  font-size: 0.84rem;
+  line-height: 1.48;
   color: var(--sma-text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.dish-macro-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #475569;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.26rem 0.55rem;
+  margin-bottom: 0.65rem;
+}
+
+.dish-macro-dot {
+  color: #cbd5e1;
 }
 
 .dish-card-footer {
   margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--sma-card-border);
+  padding-top: 0.7rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.view-dish-btn {
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sma-primary);
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 0.28rem 0.75rem;
+  transition: var(--sma-transition);
+}
+
+.dish-card:hover .view-dish-btn {
+  background-color: var(--sma-primary);
+  color: #ffffff;
+  border-color: var(--sma-primary);
 }
 
 /* --------------------------------------------------------------------------
    Allergen Badge Styles
    -------------------------------------------------------------------------- */
 .badge-allergen {
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   font-weight: 600;
-  padding: 0.25rem 0.5rem;
+  padding: 0.24rem 0.5rem;
   border-radius: 4px;
 }
 
@@ -265,9 +562,9 @@ body {
    Dietary Badges, Modal Box & Responsive Breakpoints
    -------------------------------------------------------------------------- */
 .badge-diet {
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
-  padding: 0.25rem 0.55rem;
+  padding: 0.24rem 0.55rem;
   border-radius: 20px;
 }
 
@@ -303,21 +600,31 @@ body {
 }
 
 .nutrition-box {
-  background-color: #f8f9fa;
-  border: 1px solid #e9ecef;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.nutrition-stat-tile {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.25rem;
 }
 
 .text-xs {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
 }
 
 .menu-empty-state {
   text-align: center;
   padding: 3rem 1.5rem;
+  background-color: #ffffff;
+  border-radius: var(--sma-border-radius);
+  border: 1px solid var(--sma-card-border);
 }
 
 .menu-empty-state i {
-  font-size: 3rem;
+  font-size: 2.75rem;
   color: #adb5bd;
 }
 
@@ -332,10 +639,6 @@ body {
 
   .dish-modal-image-wrapper {
     height: 190px;
-  }
-
-  .filter-card .card-body {
-    padding: 1.25rem;
   }
 }
 
