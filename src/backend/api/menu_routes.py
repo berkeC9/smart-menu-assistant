@@ -33,7 +33,11 @@ def list_menu(
     ),
     sort: Optional[str] = Query(
         default=None,
-        description="Sort order: calorie-asc, calorie-desc, name-asc, price-asc, price-desc.",
+        description=(
+            "Sort order: price-asc, price-desc, calorie-asc, calorie-desc, "
+            "protein-asc, protein-desc, carbs-asc, carbs-desc, fat-asc, fat-desc, "
+            "spice-asc, spice-desc, name-asc, name-desc."
+        ),
     ),
 ) -> list[DishResponse]:
     """Return menu dishes matching the requested safety and dietary filters."""

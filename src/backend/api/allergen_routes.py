@@ -1,5 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
+from src.backend.models.schemas import AllergenInfo, AllergenListResponse
+
 router = APIRouter(prefix="/api/allergens", tags=["allergens"])
 
 SUPPORTED_ALLERGENS: list[dict[str, object]] = [
@@ -59,7 +61,7 @@ def get_allergen_map() -> dict[str, dict[str, object]]:
     return {str(item["code"]): item for item in SUPPORTED_ALLERGENS}
 
 
-@router.get("")
+@router.get("", response_model=AllergenListResponse)
 def list_allergens() -> dict[str, object]:
     """Return all supported allergen definitions."""
     return {
@@ -68,7 +70,7 @@ def list_allergens() -> dict[str, object]:
     }
 
 
-@router.get("/{allergen_code}")
+@router.get("/{allergen_code}", response_model=AllergenInfo)
 def get_allergen_detail(allergen_code: str) -> dict[str, object]:
     """Return details for a specific allergen code."""
     normalized = allergen_code.strip().lower()
