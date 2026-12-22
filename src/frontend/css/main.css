@@ -325,6 +325,9 @@ body {
 }
 
 .sma-sort-group .form-select {
+  min-width: 160px;
+  -webkit-appearance: none;
+  appearance: none;
   border-color: #e2e8f0;
   font-size: 0.8rem;
   color: #1e293b;

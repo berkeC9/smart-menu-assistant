@@ -232,6 +232,12 @@
 
 .chat-message-assistant {
   align-self: flex-start;
+  max-width: 92%;
+}
+
+.chat-message > div:not(.chat-message-avatar) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chat-message-avatar {
