@@ -148,6 +148,7 @@ def build_fallback_reply(
     """Build a deterministic answer when no external LLM key is configured or reachable."""
     is_tr = _is_turkish_text(message)
     excluded = constraints.get("exclude_allergens") or []
+    exclude_traces = bool(constraints.get("exclude_traces", True))
     diets = constraints.get("diets") or []
 
     if not safe_dishes:
@@ -157,10 +158,10 @@ def build_fallback_reply(
                 "Alerjen seçimlerinizi koruyarak kategori veya kalori sınırını esnetmeyi deneyebilirsiniz.",
                 [],
             )
+        trace_clause = ", including cross-contamination trace checks" if exclude_traces else ""
         return (
-            "No dishes on our menu match all of your active allergen and filter rules, "
-            "including cross-contamination trace checks. You can keep your allergy filters "
-            "active and try broadening the category or calorie limit.",
+            f"No dishes on our menu match all of your active allergen and filter rules{trace_clause}. "
+            "You can keep your allergy filters active and try broadening the category or calorie limit.",
             [],
         )
 
@@ -170,8 +171,9 @@ def build_fallback_reply(
     ]
 
     if is_tr:
+        tr_trace = " ve eser miktar riskleri" if exclude_traces else ""
         guard_note = (
-            f" ({', '.join(excluded)} alerjenleri ve eser miktar riskleri elendi)"
+            f" ({', '.join(excluded)} alerjenleri{tr_trace} elendi)"
             if excluded
             else ""
         )
@@ -183,8 +185,9 @@ def build_fallback_reply(
         )
         return reply, picks
 
+    en_trace = " (including trace warnings)" if exclude_traces else ""
     guard_note = (
-        f" after excluding {', '.join(excluded)} (including trace warnings)"
+        f" after excluding {', '.join(excluded)}{en_trace}"
         if excluded
         else ""
     )
@@ -251,7 +254,12 @@ async def _call_gemini(
 
     candidates = data.get("candidates") or []
     parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
-    return str(parts[0].get("text", "")).strip() if parts else ""
+    text_parts = [
+        str(part.get("text", "")).strip()
+        for part in parts
+        if not part.get("thought") and part.get("text")
+    ]
+    return text_parts[-1] if text_parts else ""
 
 
 async def _call_openai_compatible(

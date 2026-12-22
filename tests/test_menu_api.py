@@ -190,7 +190,13 @@ def test_menu_search(client):
         ("price-asc", lambda d: d["price"], False),
         ("price-desc", lambda d: d["price"], True),
         ("calorie-asc", lambda d: d["nutrition_facts"]["calories"], False),
+        ("calorie-desc", lambda d: d["nutrition_facts"]["calories"], True),
+        ("protein-desc", lambda d: d["nutrition_facts"]["protein_g"], True),
+        ("carbs-asc", lambda d: d["nutrition_facts"]["carbs_g"], False),
+        ("fat-asc", lambda d: d["nutrition_facts"]["fat_g"], False),
+        ("spice-desc", lambda d: {"none": 0, "mild": 1, "medium": 2, "hot": 3}[d["spice_level"]], True),
         ("name-asc", lambda d: d["name"].lower(), False),
+        ("name-desc", lambda d: d["name"].lower(), True),
     ],
 )
 def test_menu_sorting(client, sort, key, reverse):
