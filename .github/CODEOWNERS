@@ -9,15 +9,17 @@
 /src/backend/api/chat_routes.py @berkeC9
 /src/backend/api/allergen_routes.py @berkeC9
 
-# Package 2: Database models, seed menu dataset, and menu endpoints (Enes Safa Akca)
+# Package 2: Database models, seed menu dataset, menu endpoints, and docs (Enes Safa Akca)
 /src/backend/models/ @en3sa @berkeC9
 /src/backend/data/ @en3sa @berkeC9
 /src/backend/api/menu_routes.py @en3sa @berkeC9
 /src/backend/services/menu_service.py @en3sa @berkeC9
+/docs/ @en3sa @berkeC9
 
-# Package 3: Frontend layout, menu cards, and filter controls (Muhammed Fatih Erayman)
+# Package 3: Frontend layout, menu cards, images, and filter controls (Muhammed Fatih Erayman)
 /src/frontend/index.html @Fatigue03 @berkeC9
 /src/frontend/css/main.css @Fatigue03 @berkeC9
+/src/frontend/images/ @Fatigue03 @berkeC9
 /src/frontend/js/menu.js @Fatigue03 @berkeC9
 /src/frontend/js/filters.js @Fatigue03 @berkeC9
 
